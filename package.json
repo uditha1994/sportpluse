@@ -1,0 +1,230 @@
+{
+  "name": "sportpulse",
+  "displayName": "SportPulse - Live Sports Scores",
+  "description": "🏏⚽🏀 Watch live sports scores while coding. Cricket, Football, Basketball & more! Moveable dock with real-time updates.",
+  "version": "1.0.0",
+  "publisher": "sportpulse",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "sports",
+    "cricket",
+    "football",
+    "live scores",
+    "espn",
+    "cricinfo"
+  ],
+  "icon": "resources/media/logo.png",
+  "galleryBanner": {
+    "color": "#0a0e17",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "sportpulse.openPanel",
+        "title": "SportPulse: Open Live Scores Panel",
+        "icon": {
+          "light": "resources/icons/sportpulse.svg",
+          "dark": "resources/icons/sportpulse.svg"
+        }
+      },
+      {
+        "command": "sportpulse.selectSport",
+        "title": "SportPulse: Select Sport"
+      },
+      {
+        "command": "sportpulse.refreshScores",
+        "title": "SportPulse: Refresh Scores",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sportpulse.openFloatingDock",
+        "title": "SportPulse: Open Floating Dock"
+      },
+      {
+        "command": "sportpulse.toggleAutoRefresh",
+        "title": "SportPulse: Toggle Auto Refresh"
+      },
+      {
+        "command": "sportpulse.viewMatch",
+        "title": "SportPulse: View Match Details"
+      },
+      {
+        "command": "sportpulse.filterByCountry",
+        "title": "SportPulse: Filter by Country"
+      },
+      {
+        "command": "sportpulse.filterBySeries",
+        "title": "SportPulse: Filter by Series/League"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sportpulse-container",
+          "title": "SportPulse",
+          "icon": "resources/icons/sportpulse.svg"
+        }
+      ]
+    },
+    "views": {
+      "sportpulse-container": [
+        {
+          "id": "sportpulse.liveMatches",
+          "name": "Live Matches",
+          "type": "tree"
+        },
+        {
+          "id": "sportpulse.upcomingMatches",
+          "name": "Upcoming",
+          "type": "tree"
+        },
+        {
+          "id": "sportpulse.recentResults",
+          "name": "Recent Results",
+          "type": "tree"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "sportpulse.liveMatches",
+        "contents": "No live matches right now.\n[Select Sport](command:sportpulse.selectSport)\n[Refresh](command:sportpulse.refreshScores)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sportpulse.refreshScores",
+          "when": "view =~ /sportpulse/",
+          "group": "navigation"
+        },
+        {
+          "command": "sportpulse.selectSport",
+          "when": "view =~ /sportpulse/"
+        },
+        {
+          "command": "sportpulse.openFloatingDock",
+          "when": "view =~ /sportpulse/"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SportPulse",
+      "properties": {
+        "sportpulse.defaultSport": {
+          "type": "string",
+          "default": "cricket",
+          "enum": [
+            "cricket",
+            "football",
+            "basketball",
+            "tennis",
+            "baseball"
+          ],
+          "description": "Default sport to show on startup"
+        },
+        "sportpulse.refreshInterval": {
+          "type": "number",
+          "default": 30,
+          "minimum": 10,
+          "maximum": 300,
+          "description": "Auto-refresh interval in seconds"
+        },
+        "sportpulse.enableNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show notifications for wickets, goals, etc."
+        },
+        "sportpulse.enableStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show live score in status bar"
+        },
+        "sportpulse.maxCacheSize": {
+          "type": "number",
+          "default": 50,
+          "description": "Maximum number of cached responses"
+        },
+        "sportpulse.favoriteTeams": {
+          "type": "array",
+          "default": [],
+          "description": "Your favorite teams for priority updates"
+        },
+        "sportpulse.floatingDockPosition": {
+          "type": "string",
+          "default": "right",
+          "enum": [
+            "left",
+            "right",
+            "bottom"
+          ],
+          "description": "Default position for floating dock"
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "sportpulse.openPanel",
+        "key": "ctrl+shift+s",
+        "mac": "cmd+shift+s"
+      },
+      {
+        "command": "sportpulse.refreshScores",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "view =~ /sportpulse/"
+      },
+      {
+        "command": "sportpulse.openFloatingDock",
+        "key": "ctrl+shift+d",
+        "mac": "cmd+shift+d"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "devDependencies": {
+    "@types/cheerio": "^0.22.35",
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "@vscode/test-electron": "^2.3.8",
+    "css-loader": "^6.8.1",
+    "eslint": "^8.56.0",
+    "glob": "^10.3.10",
+    "mocha": "^10.2.0",
+    "prettier": "^3.1.1",
+    "style-loader": "^3.3.3",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.3.3",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "dependencies": {
+    "axios": "^1.6.5",
+    "cheerio": "^1.0.0-rc.12",
+    "node-cache": "^5.1.2"
+  }
+}
